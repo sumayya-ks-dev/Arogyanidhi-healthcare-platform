@@ -1,0 +1,51 @@
+
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+  <body>
+    
+{%include 'header.html'%}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Download Contribution Certificates</h2>
+
+    {% if contributions %}
+    <table class="table table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>#</th>
+                <th>Patient</th>
+                <th>Amount (₹)</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in contributions %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ c.patient.name }}</td>
+                <td>{{ c.amount }}</td>
+                <td>{{ c.datentime|date:"d-m-Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'generate_certificate' c.id %}" class="btn btn-sm btn-success">
+                        Download PDF
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info text-center">
+        No contributions found.
+    </div>
+    {% endif %}
+</div>
+{%include 'footer.html'%}
+  
+  </body>
+</html>
+
+{%endblock%}

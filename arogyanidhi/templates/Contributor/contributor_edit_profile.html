@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {% include 'header.html' %}
+    <br>
+
+<div class="container mt-4">
+    <h2>Edit Profile</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ contributor.name }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Mobile</label>
+            <input type="text" name="mobile" class="form-control" required
+                   value="{{ contributor.mobile }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required
+                   value="{{ contributor.email }}">
+        </div>
+
+        <button type="submit" class="btn btn-success">Update</button>
+    </form>
+</div>
+<br>
+{% include 'footer.html' %}
+
+</body>
+</html>
+{% endblock %}

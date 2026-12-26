@@ -1,0 +1,125 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'header.html'%}
+    <br>
+    <div class="container">
+        <h2>{% if staff %}Edit{% else %}Complete{% endif %} Your Staff Profile</h2>
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+    
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" class="form-control" required
+                   value="{% if staff %}{{ staff.name }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Address Line 1</label>
+            <input type="text" name="add_11" class="form-control" required
+                   value="{% if staff %}{{ staff.add_11 }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Address Line 2</label>
+            <input type="text" name="add_12" class="form-control"
+                   value="{% if staff %}{{ staff.add_12 }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Place</label>
+            <input type="text" name="place" class="form-control" required
+                   value="{% if staff %}{{ staff.place }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">District</label>
+            <select name="dist" class="form-select" required>
+              <option value="">Select District</option>
+              {% for d in districts %}
+                <option value="{{ d.id }}"
+                  {% if staff and staff.dist.id == d.id %}selected{% endif %}>
+                  {{ d.dist_name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Mobile</label>
+            <input type="text" name="mobile" class="form-control" required
+                   value="{% if staff %}{{ staff.mobile }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+                <option value="Male" {% if staff and staff.gender|default:'' == "Male" %}selected{% endif %}>Male</option>
+                <option value="Female" {% if staff and staff.gender|default:'' == "Female" %}selected{% endif %}>Female</option>
+              </select>
+              
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Designation</label>
+            <select name="designation" class="form-select" required>
+              <option value="">Select Designation</option>
+              {% for des in designations %}
+                <option value="{{ des.id }}"
+                  {% if staff and staff.designation.id == des.id %}selected{% endif %}>
+                  {{ des.designation }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Aadhaar</label>
+            <input type="text" name="aadhaar" class="form-control" required
+                   value="{% if staff %}{{ staff.aadhaar }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Joining Date</label>
+            <input type="date" name="join_date" class="form-control" required
+                   value="{% if staff %}{{ staff.join_date|date:'Y-m-d' }}{% endif %}">
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Photo</label>
+            <input type="file" name="photo" class="form-control">
+            {% if staff and staff.photo %}
+              <img src="{{ staff.photo.url }}" alt="Staff Photo" class="img-thumbnail mt-2" width="150">
+            {% endif %}
+          </div>
+    
+          <div class="mb-3">
+            <label class="form-label">Assign Local Body</label>
+            <select name="lb" class="form-select" required>
+              <option value="">Select Local Body</option>
+              {% for lb in localbodies %}
+                <option value="{{ lb.id }}"
+                  {% if lb.id in assigned_lbs %}selected{% endif %}>
+                  {{ lb.lb_name }} ({{ lb.dist.dist_name }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          
+    
+          <button type="submit" class="btn btn-success">{% if staff %}Update{% else %}Submit{% endif %}</button>
+        </form>
+    </div>
+    <br>
+    
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

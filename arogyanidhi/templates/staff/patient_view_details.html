@@ -1,0 +1,162 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'header.html'%}
+
+    <div class="container my-4">
+
+        <!-- Patient Basic Info -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4>Patient: {{ patient.name }}</h4>
+            </div>
+            <div class="card-body row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ patient.name }}</p>
+                    <p><strong>Gender:</strong> {{ patient.gender }}</p>
+                    <p><strong>Date of Birth:</strong> {{ patient.dob }}</p>
+                    <p><strong>Mobile:</strong> {{ patient.mobile }}</p>
+                    <p><strong>Address:</strong> {{ patient.add_11 }}{% if patient.add_12 %}, {{ patient.add_12 }}{% endif %}, {{ patient.place }}, Pincode: {{ patient.pincode }}</p>
+                    <p><strong>Ward No:</strong> {{ patient.wardno }}</p>
+                    <p><strong>District:</strong> {{ patient.dist.dist_name }}</p>
+                    <p><strong>Local Body:</strong> {{ patient.lb.lb_name }}</p>
+                    <p><strong>ID Type:</strong> {{ patient.id_type }}</p>
+                    <p><strong>ID Number:</strong> {{ patient.id_no }}</p>
+                    <p><strong>Status:</strong> {{ patient.status }}</p>
+                </div>
+                <div class="col-md-6 text-center">
+                    {% if patient.photo %}
+                        <img src="{{ patient.photo.url }}" class="img-thumbnail" alt="Patient Photo">
+                    {% else %}
+                        <p class="text-muted">No photo uploaded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    
+        <!-- Medical Status -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5>Medical Status</h5>
+            </div>
+            <div class="card-body">
+                {% if med_statuses %}
+                    {% for med in med_statuses %}
+                        <p><strong>Disease:</strong> {{ med.disease_desc }}</p>
+                        <p><strong>Hospital:</strong> {{ med.hos_name }}, {{ med.hos_place }} ({{ med.hos_dist.dist_name }})</p>
+                        <p><strong>Treatment From:</strong> {{ med.trtmnt_frm }}</p>
+                        <p>
+                            <strong>Priority:</strong>
+                            {% if med.priority %}
+                                <span style="font-weight:bold; color:white; background-color:orange; padding:2px 6px; border-radius:4px;">
+                                    {{ med.priority }}
+                                </span>
+                            {% else %}
+                                <span style="font-weight:bold; color:white; background-color:gray; padding:2px 6px; border-radius:4px;">
+                                    Not assigned
+                                </span>
+                            {% endif %}
+                        </p>
+                        <p>
+                            <strong>Document:</strong>
+                            {% if med.docu %}
+                                <a href="{{ med.docu.documents.url }}" target="_blank">{{ med.docu.documents.name|slice:"10:" }}</a>
+                            {% else %}
+                                Not uploaded
+                            {% endif %}
+                        </p>
+                        <hr>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No medical status available.</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <!-- Contribution / Requirement -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5>Contribution Details</h5>
+            </div>
+            <div class="card-body">
+                {% if requirements %}
+                    {% for req in requirements %}
+                        <p><strong>Required Amount:</strong> ₹{{ req.req_amt }}</p>
+                        <p><strong>Approved Amount:</strong> {% if req.app_amt %}₹{{ req.app_amt }}{% else %}Pending{% endif %}</p>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No contribution details available.</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <!-- Card Details -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>Patient Card</h5>
+            </div>
+            <div class="card-body">
+                {% if cards %}
+                    {% for card in cards %}
+                        <p><strong>Card Number:</strong> {{ card.card_no }}</p>
+                        <p><strong>Amount:</strong> ₹{{ card.amount }}</p>
+                        <p><strong>Valid From:</strong> {{ card.valid_from }}</p>
+                        <p><strong>Valid Upto:</strong> {{ card.valid_upto }}</p>
+                        <hr>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No card generated yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <!-- Assign Priority Button -->
+        <div class="text-end mb-4">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#priorityModal">
+                    Assign Priority for Contribution
+                  </button>
+        </div>
+
+
+    <!-- Modal -->
+<div class="modal fade" id="priorityModal" tabindex="-1" aria-labelledby="priorityModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="POST" action="{% url 'assign_priority' patient.id %}">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title" id="priorityModalLabel">Assign Priority for {{ patient.userid.username }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <label for="priority">Priority Number</label>
+            <input type="number" name="priority" class="form-control" min="1" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Assign</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+        <div class="text-end">
+            <a href="{% url 'staff_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

@@ -1,0 +1,61 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'header.html'%}
+    <div class="container">
+        <div class="card shadow-sm my-4">
+          <div class="card-header bg-success text-white">
+            <h5>Welcome, {{ staff.name }}</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Designation:</strong> {{ staff.designation }}</p>
+            <p><strong>District:</strong> {{ staff.dist }}</p>
+            <p><strong>Mobile:</strong> {{ staff.mobile }}</p>
+            <p><strong>Joined On:</strong> {{ staff.join_date }}</p>
+            <a href="{% url 'p_home' %}" class="btn btn-warning btn-sm mt-3">Allocate Treatment Amount</a>
+          </div>
+        </div>
+      
+        {% for lb, patients in lb_patients.items %}
+          <h4>Local Body: {{ lb.lb_name }}</h4>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Patient Name</th>
+                <th>Place</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in patients %}
+                <tr>
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.place }}</td>
+                  <td>
+                    <a href="{% url 'patient_view_details' p.id %}" class="btn btn-primary btn-sm">View Details</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="text-center text-muted">No patients under this local body.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% empty %}
+          <p class="text-muted">No local bodies assigned.</p>
+        {% endfor %}
+      </div>
+      
+      
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

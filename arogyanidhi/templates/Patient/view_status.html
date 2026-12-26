@@ -1,0 +1,147 @@
+{%extends 'base.html'%}
+{%block content%}
+
+    {%include 'header.html'%}
+    <div class="container my-4">
+        <h2 class="text-center mb-4">Patient Medical Dashboard</h2>
+
+        <!-- JavaScript-based print: hide everything except the provided element id, print, then restore -->
+        <script>
+            function printElement(elementId) {
+                const printable = document.getElementById(elementId);
+                if (!printable) {
+                    window.print();
+                    return;
+                }
+
+                // Collect all elements and hide those that are not the printable element,
+                // not an ancestor of printable, and not a descendant of printable
+                const all = Array.from(document.body.querySelectorAll('*'));
+                const hidden = [];
+
+                all.forEach(el => {
+                    // Keep the printable element itself
+                    if (el === printable) return;
+                    // Keep ancestors of printable (they must remain visible so printable is shown)
+                    if (el.contains(printable)) return;
+                    // Keep descendants of printable (they are part of printable)
+                    if (printable.contains(el)) return;
+                    // Skip script tags to avoid breaking JS
+                    if (el.tagName && el.tagName.toLowerCase() === 'script') return;
+
+                    const prev = el.style.display;
+                    el.setAttribute('data-prev-display', prev);
+                    el.style.display = 'none';
+                    hidden.push(el);
+                });
+
+                // Ensure printable element is visible
+                const prevPrintableDisplay = printable.style.display;
+                printable.style.display = '';
+
+                try {
+                    window.print();
+                } finally {
+                    // Restore visibility for all hidden elements
+                    hidden.forEach(el => {
+                        const prev = el.getAttribute('data-prev-display');
+                        if (prev !== null) el.style.display = prev;
+                        else el.style.display = '';
+                        el.removeAttribute('data-prev-display');
+                    });
+                    // restore printable display
+                    printable.style.display = prevPrintableDisplay;
+                }
+            }
+        </script>
+
+        <!-- Medical Status -->
+        <div id="printable-medstatus" class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                Medical Status
+                <a href="{% url 'patient_add_details' %}" class="btn btn-light btn-sm float-end no-print">New / Edit Details</a>
+            </div>
+            <div class="card-body">
+                {% if med_status %}
+                    <p><strong>Disease:</strong> {{ med_status.disease_desc }}</p>
+                    <p><strong>Hospital:</strong> {{ med_status.hos_name }}, {{ med_status.hos_place }}</p>
+                    <p><strong>District:</strong> {{ med_status.hos_dist }}</p>
+                    <p><strong>Treatment From:</strong> {{ med_status.trtmnt_frm }}</p>
+                    <p><strong>Priority:</strong> {{ med_status.priority }}</p>
+                    {% if med_status.docu %}
+                        <p><strong>Document:</strong> 
+                            <a href="{{ med_status.docu.documents.url }}" target="_blank" class="text-decoration-none">
+                                {{ med_status.docu.documents.name|slice:"10:" }}
+                            </a>
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No medical details added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <!-- Requirement Section -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-info text-white">
+                Financial Requirement
+            </div>
+            <div class="card-body">
+                {% if requirement %}
+                    <p><strong>Required Amount:</strong> ₹{{ requirement.req_amt }}</p>
+                    {% if requirement.app_amt %}
+                        <p><strong>Approved Amount:</strong> ₹{{ requirement.app_amt }}</p>
+                    {% else %}
+                        <p class="text-warning"><strong>Status:</strong> Pending Approval</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No requirement submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    
+        <!-- Card Section -->
+        <div id="printable-card" class="card shadow-sm mx-auto" style="max-width: 500px; border: 2px solid #28a745;">
+            <div class="card-header bg-success text-white text-center">
+                <h4>Patient Card</h4>
+            </div>
+            <div class="card-body">
+                {% if card and med_status %}
+                    <p><strong>Card Number:</strong> {{ card.card_no }}</p>
+                    <p><strong>Patient Name:</strong> {{ med_status.userid.username }}</p>
+                    <p><strong>Disease:</strong> {{ med_status.disease_desc }}</p>
+                    <p><strong>Hospital:</strong> {{ med_status.hos_name }}, {{ med_status.hos_place }}</p>
+                    <p><strong>District:</strong> {{ med_status.hos_dist }}</p>
+                    <p><strong>Priority:</strong> {{ med_status.priority }}</p>
+                    
+                    {% if med_status.docu and med_status.docu.documents %}
+                        <p><strong>Document:</strong> 
+                            <a href="{{ med_status.docu.documents.url }}" target="_blank">
+                                {{ med_status.docu.documents.name|slice:"10:" }}
+                            </a>
+                        </p>
+                    {% endif %}
+                    
+                    <hr>
+                    <p><strong>Amount Contributed:</strong> ₹{{ card.amount }}</p>
+                    <p><strong>Valid From:</strong> {{ card.valid_from }}</p>
+                    <p><strong>Valid Upto:</strong> {{ card.valid_upto }}</p>
+                {% else %}
+                    <p class="text-muted text-center">Patient card not generated yet. Approval required.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer text-center">
+                <small>Thank you for your support!</small>
+            </div>
+        </div>
+        
+        <!-- Print button (moved to bottom) -->
+        <div class="text-end mt-3 no-print">
+            <button type="button" class="btn btn-secondary" onclick="printElement('printable-card')">Print</button>
+        </div>
+    </div>
+
+    {%include 'footer.html'%}
+
+
+{%endblock%}

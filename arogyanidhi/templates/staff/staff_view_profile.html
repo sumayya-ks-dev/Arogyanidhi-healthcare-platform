@@ -1,0 +1,62 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'header.html'%}
+    <div class="container my-4">
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4>Staff Profile: {{ staff.name }}</h4>
+            </div>
+            <div class="card-body row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ staff.name }}</p>
+                    <p><strong>Address:</strong> {{ staff.add_11 }}{% if staff.add_12 %}, {{ staff.add_12 }}{% endif %}, {{ staff.place }}</p>
+                    <p><strong>District:</strong> {{ staff.dist.dist_name }}</p>
+                    <p><strong>Mobile:</strong> {{ staff.mobile }}</p>
+                    <p><strong>Gender:</strong> {{ staff.gender }}</p>
+                    <p><strong>Join Date:</strong> {{ staff.join_date }}</p>
+                    <p><strong>Designation:</strong> {{ staff.designation.designation }}</p>
+                    <p><strong>Status:</strong> {{ staff.status }}</p>
+                    <p><strong>Aadhaar:</strong> {{ staff.aadhaar }}</p>
+    
+                    <p><strong>Assigned Local Bodies:</strong>
+                        {% if local_bodies %}
+                            <ul>
+                                {% for lb in local_bodies %}
+                                    <li>{{ lb.lb_name }} ({{ lb.dist.dist_name }})</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            None
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-6 text-center">
+                    {% if staff.photo %}
+                        <img src="{{ staff.photo.url }}" class="img-thumbnail" alt="Staff Photo">
+                    {% else %}
+                        <p class="text-muted">No photo uploaded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    
+        <div class="text-end">
+            <a href="{% url 'staff_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="{% url 'staff_edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+        </div>
+    
+    </div>
+    
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

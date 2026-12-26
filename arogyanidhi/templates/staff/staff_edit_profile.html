@@ -1,0 +1,90 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'header.html'%}
+    <div class="container my-4">
+        <h2>Edit Your Profile</h2>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+    
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input type="text" name="name" class="form-control" value="{{ staff.name }}" required>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Address Line 1</label>
+                <input type="text" name="add_11" class="form-control" value="{{ staff.add_11 }}" required>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Address Line 2</label>
+                <input type="text" name="add_12" class="form-control" value="{{ staff.add_12 }}">
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Place</label>
+                <input type="text" name="place" class="form-control" value="{{ staff.place }}" required>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">District</label>
+                <select name="dist" class="form-select">
+                    {% for d in districts %}
+                        <option value="{{ d.id }}" {% if staff.dist.id == d.id %}selected{% endif %}>{{ d.dist_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Mobile</label>
+                <input type="text" name="mobile" class="form-control" value="{{ staff.mobile }}" required>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Gender</label>
+                <select name="gender" class="form-select">
+                    <option value="Male" {% if staff.gender == "Male" %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if staff.gender == "Female" %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Designation</label>
+                <select name="designation" class="form-select">
+                    {% for des in designations %}
+                        <option value="{{ des.id }}" {% if staff.designation.id == des.id %}selected{% endif %}>{{ des.designation }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Aadhaar</label>
+                <input type="text" name="aadhaar" class="form-control" value="{{ staff.aadhaar }}" required>
+            </div>
+    
+            <div class="mb-3">
+                <label class="form-label">Photo</label>
+                {% if staff.photo %}
+                    <div class="mb-2">
+                        <img src="{{ staff.photo.url }}" alt="Staff Photo" width="120" class="img-thumbnail">
+                    </div>
+                {% endif %}
+                <input type="file" name="photo" class="form-control">
+            </div>
+    
+            <button type="submit" class="btn btn-success">Update Profile</button>
+        </form>
+    </div>
+    
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

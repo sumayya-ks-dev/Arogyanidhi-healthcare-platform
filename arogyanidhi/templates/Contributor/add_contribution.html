@@ -1,0 +1,97 @@
+
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+  <body>
+    
+{%include 'header.html'%}
+<div class="container mt-5">
+  <h3 class="mb-4 text-primary">Add Contribution</h3>
+
+  <form method="POST">
+      {% csrf_token %}
+      <div class="mb-3">
+          <label for="patientSelect">Patient</label>
+          <select name="patient" class="form-select" id="patientSelect" required>
+              <option value="">Select Patient</option>
+              {% for patient in patients %}
+              <option value="{{ patient.id }}">
+                  {{ patient.name }} - {{ patient.place }}
+              </option>
+              {% endfor %}
+          </select>
+      </div>
+
+      <!-- Patient Info (Read-only) -->
+      <div id="patientInfo" class="mb-3" style="display:none; border:1px solid #ccc; padding:15px; border-radius:5px;">
+          {% for patient in patients %}
+          <div id="patient-{{ patient.id }}" class="patient-details" style="display:none;">
+              {% with med=patient.userid.medical_statuses.first %}
+                  <p><strong>Disease:</strong> {% if med %}{{ med.disease_desc }}{% else %}N/A{% endif %}</p>
+                  <p><strong>Hospital:</strong> {% if med %}{{ med.hos_name }} ({{ med.hos_place }}){% else %}N/A{% endif %}</p>
+                  <p><strong>Priority:</strong> 
+                      {% if med and med.priority %}
+                          <span class="badge bg-warning text-dark">{{ med.priority }}</span>
+                      {% else %}
+                          <span class="badge bg-secondary">Not assigned</span>
+                      {% endif %}
+                  </p>
+              {% endwith %}
+
+              {% with req=patient.userid.requirements.first %}
+                  <p><strong>Required Amount:</strong> {% if req %}₹{{ req.req_amt }}{% else %}₹0{% endif %}</p>
+                  <p><strong>Approved Amount:</strong> {% if req and req.app_amt %}₹{{ req.app_amt }}{% else %}₹0{% endif %}</p>
+              {% endwith %}
+          </div>
+          {% endfor %}
+      </div>
+
+      <div class="mb-3">
+          <label for="amountInput">Contribution Amount</label>
+          <input type="number" name="amount" id="amountInput" class="form-control" min="1" required>
+      </div>
+
+      <button type="submit" class="btn btn-success">Add Contribution</button>
+      <a href="{% url 'contributor_dashboard' %}" class="btn btn-secondary">Cancel</a>
+
+      {% if messages %}
+      {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+  </form>
+</div>
+
+<script>
+    const patientSelect = document.getElementById('patientSelect');
+    const allDetails = document.querySelectorAll('.patient-details');
+    const patientInfoDiv = document.getElementById('patientInfo');
+
+    patientSelect.addEventListener('change', function() {
+        const pid = this.value;
+
+        // Hide all details first
+        allDetails.forEach(d => d.style.display = 'none');
+
+        if(pid){
+            const div = document.getElementById('patient-' + pid);
+            if(div) {
+                div.style.display = 'block';
+                patientInfoDiv.style.display = 'block';
+            }
+        } else {
+            patientInfoDiv.style.display = 'none';
+        }
+    });
+</script>
+
+{%include 'footer.html'%}
+  
+  </body>
+</html>
+
+{%endblock%}
+
+

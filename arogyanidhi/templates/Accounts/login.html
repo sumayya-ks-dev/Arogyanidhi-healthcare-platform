@@ -1,0 +1,39 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+    {%include 'header.html'%}
+
+<br>
+    <div class="container">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control">
+            </div>
+
+            <div>
+                <div><button type="submit" class="btn  me-2" style="background-color: #f7ca44; color:white;">Login</button><span>Don't have an account? <a
+                            href="{% url 'register' %}">Register Here</a></span></div>
+
+            </div>
+            {%for msg in messages%}
+            <p>{{msg}}</p>
+            {%endfor%}
+        </form>
+<br>
+    </div>
+    {%include 'footer.html'%}
+</body>
+
+</html>
+{%endblock%}

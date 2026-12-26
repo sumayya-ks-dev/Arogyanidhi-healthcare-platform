@@ -1,0 +1,116 @@
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {%include 'patient_header.html'%}
+
+    <div class="card shadow-lg border-0 rounded-4 p-4">
+        <h4 class="text-primary mb-3">Patient Details</h4>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- MEDICAL STATUS -->
+            <h5 class="text-success mb-2">Medical Status</h5>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Disease Description</label>
+                    <input type="text" name="disease_desc" class="form-control" 
+                    value="{% if med_status %}{{ med_status.disease_desc }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label>Hospital Name</label>
+                    <input type="text" name="hos_name" class="form-control"
+                        value="{% if med_status %}{{ med_status.hos_name }}{% endif %}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Hospital Place</label>
+                    <input type="text" name="hos_place" class="form-control"
+                        value="{% if med_status %}{{ med_status.hos_place }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label>Hospital District</label>
+                    <select name="hos_dist" class="form-select">
+                        {% for d in districts %}
+                        {% if med_status and d.id == med_status.hos_dist.id %}
+                        <option value="{{ d.id }}" selected>{{ d }}</option>
+                        {% else %}
+                        <option value="{{ d.id }}">{{ d }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 mb-3">
+                    <label for="docu" class="form-label">Document</label>
+                    {% if med_status and med_status.docu and med_status.docu.documents %}
+                    <p>Current File: 
+                        <a href="{{ med_status.docu.documents.url }}" target="_blank">
+                            {{ med_status.docu.documents.name|slice:"10:" }}
+                        </a>
+                    </p>
+                {% else %}
+                    <p>No document uploaded yet.</p>
+                {% endif %}
+                    <input type="file" name="docu" class="form-control" id="docu">
+                </div>
+                
+                
+            </div>
+
+            <hr>
+
+            <!-- REQUIREMENT -->
+            <h5 class="text-warning mb-2">Requirement</h5>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Required Amount</label>
+                    <input type="number" name="req_amt" class="form-control"
+                        value="{% if requirement %}{{ requirement.req_amt }}{% endif %}" required>
+                </div>
+                
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 mb-3">
+                    <label for="income_certificate" class="form-label">Income Certificate</label>
+                    {% if patient and patient.income_certificate %}
+                    <p>Current File:
+                        <a href="{{ patient.income_certificate.url }}" target="_blank">
+                            {{ patient.income_certificate.name|slice:"10:" }}
+                        </a>
+                    </p>
+                    {% else %}
+                    <p>No income certificate uploaded yet.</p>
+                    {% endif %}
+                    <input type="file" name="income_certificate" class="form-control" id="income_certificate">
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-success">💾 Save Details</button>
+            </div>
+            {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        </form>
+    </div>
+
+
+    {%include 'footer.html'%}
+
+</body>
+
+</html>
+
+{%endblock%}

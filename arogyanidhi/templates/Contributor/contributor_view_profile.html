@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+
+    {% include 'header.html' %}
+    <br>
+
+<div class="container mt-4">
+    <h2>Your Profile</h2>
+    <hr>
+
+    <p><strong>Name:</strong> {{ contributor.name }}</p>
+    <p><strong>Mobile:</strong> {{ contributor.mobile }}</p>
+    <p><strong>Email:</strong> {{ contributor.email }}</p>
+
+    <a href="{% url 'contributor_edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+</div>
+<br>
+{% include 'footer.html' %}
+
+</body>
+</html>
+{% endblock %}

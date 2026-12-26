@@ -1,0 +1,295 @@
+
+{%extends 'base.html'%}
+{%block content%}
+<!DOCTYPE html>
+<html lang="en">
+
+  <body>
+    
+{%include 'patient_header.html'%}
+
+<div class="container mt-5">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  
+    {% if patient %}
+    <div class="card shadow-lg border-0 rounded-4">
+      <div class="row g-0">
+        <div class="col-md-4 text-center p-4">
+          {% if patient.photo %}
+            <img src="{{ patient.photo.url }}" class="img-fluid rounded-circle border" style="width: 180px; height: 180px; object-fit: cover;">
+          {% else %}
+            <img src="" class="img-fluid rounded-circle border" style="width: 180px; height: 180px; object-fit: cover;">
+          {% endif %}
+          <h4 class="mt-3">{{ patient.name }}</h4>
+          <p class="text-muted">{{ patient.gender }} | {{ patient.status }}</p>
+        </div>
+  
+        <div class="col-md-8">
+          <div class="card-body">
+  
+            <!-- VIEW MODE -->
+            <div id="view-section">
+              <h5 class="card-title mb-3 text-primary">Patient Details</h5>
+              <table class="table table-borderless">
+                <tr><th>Name:</th><td>{{ patient.name }}</td></tr>
+                <tr><th>Address:</th><td>{{ patient.add_11 }} {{ patient.add_12 }}</td></tr>
+                <tr><th>Place:</th><td>{{ patient.place }}</td></tr>
+                <tr><th>Pincode:</th><td>{{ patient.pincode }}</td></tr>
+                <tr><th>Ward No:</th><td>{{ patient.wardno }}</td></tr>
+                <tr><th>Mobile:</th><td>{{ patient.mobile }}</td></tr>
+                <tr><th>Local Body:</th><td>{{ patient.lb }}</td></tr>
+                <tr><th>District:</th><td>{{ patient.dist }}</td></tr>
+                <tr><th>Date of Birth:</th><td>{{ patient.dob }}</td></tr>
+                <tr><th>ID Type:</th><td>{{ patient.id_type }}</td></tr>
+                <tr><th>ID No:</th><td>{{ patient.id_no }}</td></tr>
+                <tr><th>Registered On:</th><td>{{ patient.reg_date }}</td></tr>
+              </table>
+              <button class="btn btn-primary" id="edit-btn">✏️ Edit Profile</button>
+            </div>
+  
+            <!-- EDIT MODE -->
+            <form id="edit-section" method="POST" enctype="multipart/form-data" style="display:none;">
+                {% csrf_token %}
+                <h5 class="card-title mb-3 text-primary">Edit Profile</h5>
+              
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label>Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ patient.name }}">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label>Mobile</label>
+                    <input type="text" name="mobile" class="form-control" value="{{ patient.mobile }}">
+                  </div>
+                </div>
+              
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label>Address Line 1</label>
+                    <input type="text" name="add_11" class="form-control" value="{{ patient.add_11 }}">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label>Address Line 2</label>
+                    <input type="text" name="add_12" class="form-control" value="{{ patient.add_12 }}">
+                  </div>
+                </div>
+              
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label>Place</label>
+                    <input type="text" name="place" class="form-control" value="{{ patient.place }}">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label>Pincode</label>
+                    <input type="number" name="pincode" class="form-control" value="{{ patient.pincode }}">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label>Ward No</label>
+                    <input type="number" name="wardno" class="form-control" value="{{ patient.wardno }}">
+                  </div>
+                </div>
+              
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>Local Body</label>
+                        <select name="lb" class="form-select">
+                          {% for l in lbs %}
+                          <option value="{{ l.id }}" {% if l.id == patient.lb.id %}selected{% endif %}>{{ l }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                        <label>District</label>
+                        <select name="dist" class="form-select">
+                          {% for d in districts %}
+                          <option value="{{ d.id }}" {% if d.id == patient.dist.id %}selected{% endif %}>{{ d }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                </div>
+              
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label>Date of Birth</label>
+                    <input type="date" name="dob" class="form-control" value="{{ patient.dob|date:'Y-m-d' }}">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label>ID Type</label>
+                    <select name="id_type" class="form-select">
+                      {% for idt in id_types %}
+                      <option value="{{ idt.id }}" {% if idt.id == patient.id_type.id %}selected{% endif %}>{{ idt }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label>ID No</label>
+                    <input type="text" name="id_no" class="form-control" value="{{ patient.id_no }}">
+                  </div>
+                </div>
+              
+                <div class="row">
+                 
+                  <div class="col-md-6 mb-3">
+                    <label>Upload New Photo</label>
+                    <input type="file" name="photo" class="form-control">
+                  </div>
+                </div>
+              
+                <div class="text-end">
+                  <button type="submit" class="btn btn-success">💾 Save</button>
+                  <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                </div>
+              </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    {% else %}
+    <!-- ADD PATIENT SECTION -->
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3 text-primary">Add Patient Profile</h5>
+      <button class="btn btn-success" id="add-btn">➕ Add Profile</button>
+
+      <form id="add-section" method="POST" enctype="multipart/form-data" style="display:none;">
+        {% csrf_token %}
+
+        <!-- Use same form fields as edit, but leave values blank -->
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Name</label>
+            <input type="text" name="name" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Mobile</label>
+            <input type="text" name="mobile" class="form-control">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Address Line 1</label>
+            <input type="text" name="add_11" class="form-control">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>Address Line 2</label>
+            <input type="text" name="add_12" class="form-control">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label>Place</label>
+            <input type="text" name="place" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>Pincode</label>
+            <input type="number" name="pincode" class="form-control">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>Ward No</label>
+            <input type="number" name="wardno" class="form-control">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Local Body</label>
+            <select name="lb" class="form-select">
+              {% for l in lbs %}
+              <option value="{{ l.id }}">{{ l }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label>District</label>
+            <select name="dist" class="form-select">
+              {% for d in districts %}
+              <option value="{{ d.id }}">{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+
+          <div class="col-md-4 mb-3">
+            <label>Date of Birth</label>
+            <input type="date" name="dob" class="form-control">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label>ID Type</label>
+            <select name="id_type" class="form-select">
+            {% for idt in id_types %}
+              <option value="{{ idt.id }}">{{ idt }}</option>
+            {% endfor %}
+            </select>
+        </div>
+
+  <div class="col-md-4 mb-3">
+    <label>ID No</label>
+    <input type="text" name="id_no" class="form-control">
+  </div>
+
+</div>
+
+
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Upload Photo</label>
+            <input type="file" name="photo" class="form-control">
+          </div>
+        </div>
+
+        <div class="text-end">
+          <button type="submit" class="btn btn-success">💾 Add Profile</button>
+          <button type="button" class="btn btn-secondary" id="cancel-add-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    {% endif %}
+  </div>
+  
+  <script>
+     {% if patient %}
+  document.getElementById('edit-btn').addEventListener('click', function() {
+    document.getElementById('view-section').style.display = 'none';
+    document.getElementById('edit-section').style.display = 'block';
+  });
+
+  document.getElementById('cancel-btn').addEventListener('click', function() {
+    document.getElementById('edit-section').style.display = 'none';
+    document.getElementById('view-section').style.display = 'block';
+  });
+  {% else %}
+  // Add toggle
+  document.getElementById('add-btn').addEventListener('click', function() {
+    document.getElementById('add-btn').style.display = 'none';
+    document.getElementById('add-section').style.display = 'block';
+  });
+
+  document.getElementById('cancel-add-btn').addEventListener('click', function() {
+    document.getElementById('add-section').style.display = 'none';
+    document.getElementById('add-btn').style.display = 'inline-block';
+  });
+  {% endif %}
+  </script>
+  
+
+{%include 'footer.html'%}
+  
+  </body>
+</html>
+
+{%endblock%}
+
+

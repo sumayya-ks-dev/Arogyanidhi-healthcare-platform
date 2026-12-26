@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Notifications</title>
+    </head>
+    <body>
+        <h2>Notifications</h2>
+
+        {% for n in notifications %}
+
+        <div>
+
+            <h3>{{n.title}}</h3>
+
+            <p>{{n.message}}</p>
+
+            <small>
+                {{n.created_at}}
+            </small>
+
+        </div>
+
+        <hr>
+
+
+            {% empty %}
+
+            <p>No notifications</p>
+
+            {% endfor %}
+    </body>
+</html>

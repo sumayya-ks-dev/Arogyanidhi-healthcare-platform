@@ -1,0 +1,45 @@
+  <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'login' %}">AROGYANIDHI</a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="oi oi-menu"></span> Menu
+      </button>
+      <div class="collapse navbar-collapse" id="ftco-nav">
+        <ul class="navbar-nav ml-auto">
+          <!-- Patient Menu with Home link -->
+          <li class="nav-item"><a href="{% url 'patient_home' %}" class="nav-link">Home</a></li>
+          <li class="nav-item dropdown {% if active_page in 'home dashboard add_details status change_password' %}active{% endif %}">
+            <a class="nav-link dropdown-toggle" href="#" id="patientMenu" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              Patient Menu
+            </a>
+            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="patientMenu">
+              <a class="dropdown-item {% if active_page == 'dashboard' %}active{% endif %}" href="{% url 'patient_dashboard' %}">Add\View Profile</a>
+              <a class="dropdown-item {% if active_page == 'add_details' %}active{% endif %}" href="{% url 'patient_add_details' %}">Add medical details</a>
+              <a class="dropdown-item {% if active_page == 'status' %}active{% endif %}" href="{% url 'view_status' %}">View Status</a>
+              <a class="dropdown-item {% if active_page == 'change_password' %}active{% endif %}" href="{% url 'change_password' %}">Change Password</a>
+            </div>
+          </li>
+          <li class="nav-item"><a href="{% url 'logout' %}" class="nav-link">Logout</a></li>
+
+        </ul>
+      </div>
+
+
+  </nav>
+  <!-- END nav -->
+
+  <div class="block-31" style="position: relative;">
+    <div class="owl-carousel loop-block-31 ">
+      <div class="block-30 block-30-sm item" style="background-image: url('/static/images/bg_1.jpg');" data-stellar-background-ratio="0.5">
+        <div class="container">
+          <div class="row align-items-center justify-content-center text-center">
+            <div class="col-md-7">
+              <h2 class="heading mb-5">We can't help everyone,But everyone can help someone.</h2>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
